@@ -210,6 +210,18 @@ O progresso poderá ser
 
 100%
 
+### Cronômetro (opcional)
+
+A tela de Execução oferece um cronômetro por tarefa ativa.
+
+- O registro de tempo é **opcional** — o usuário decide se quer cronometrar.
+- Display em tempo real no formato `HH:MM:SS`.
+- Ações disponíveis: **Iniciar**, **Parar**, **Zerar**.
+- Ao parar, o tempo decorrido é somado ao campo `tempoGasto` da tarefa (em segundos).
+- Zerar reseta apenas o display; o tempo já acumulado em `tempoGasto` é preservado.
+- O estado do cronômetro (`startedAt`) persiste no `localStorage` sob a chave `lp_exec_timer`, sobrevivendo a recarregamentos de página.
+- Ao concluir a tarefa (progresso = 100%) o cronômetro é parado automaticamente.
+
 ---
 
 # Regra Principal do Produto

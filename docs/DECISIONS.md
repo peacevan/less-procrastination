@@ -1,3 +1,25 @@
+## Decision: Cronômetro opcional na Execução (Story 005)
+
+- Date: 2026-07-10
+- Decision: O registro de tempo de execução por tarefa é **opcional** — o usuário decide se quer cronometrar.
+
+Rationale:
+
+- Forçar o cronômetro adicionaria fricção e poderia desestimular o uso do app.
+- Tempo acumulado em `tempoGasto` (segundos) permite futuramente gerar relatórios de horas por objetivo sem alterar o modelo core.
+- Persistir `lp_exec_timer` no `localStorage` (e não na tarefa) mantém o estado do timer separado dos dados, simplificando serialização e backup.
+
+Implementation notes:
+
+- `startedAt` armazena o timestamp Unix do início; o tempo exibido é calculado dinamicamente: `Date.now() - startedAt`.
+- `setInterval` de 1 segundo atualiza apenas o elemento `#exec-timer-display`, sem re-renderizar a view inteira.
+- Limpar o intervalo no evento `hashchange` evita vazamento de memória ao navegar para outra view.
+- Ao concluir a tarefa (progresso = 100%) o cronômetro é parado e limpo automaticamente.
+
+Status: Implementado
+
+---
+
 ## Decision: Drag-and-Drop for Planejamento (Story 004)
 
 - Date: 2026-07-10
