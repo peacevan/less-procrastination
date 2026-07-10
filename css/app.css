@@ -69,6 +69,14 @@ body {
   box-shadow: 0 1px 4px rgba(0,0,0,0.07);
 }
 
+/* Full-bleed card variant (use sparingly) */
+.full-bleed-card {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .section-title {
   color: var(--color-muted);
   text-transform: uppercase;

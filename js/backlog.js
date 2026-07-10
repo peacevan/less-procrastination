@@ -9,19 +9,17 @@ function renderBacklogView() {
   if (!container) return;
 
   container.innerHTML = `
-    <div class="mb-3">
+    <div class="section-card full-bleed-card mb-3">
       <div class="row g-2">
         <div class="col-12">
           <label class="form-label">Título da tarefa</label>
           <input id="novo-titulo" class="form-control" placeholder="Ex: Revisar proposta">
         </div>
       </div>
-      <div class="row g-2 mt-2 align-items-center">
-        <div class="col-12 text-center">
+      <div class="row g-2 mt-2">
+        <div class="col-12">
           <label class="form-label">Objetivo</label>
-          <div>
-            <select id="novo-objetivo" class="form-select d-inline-block" style="width:100px"></select>
-          </div>
+          <select id="novo-objetivo" class="form-select" style="width:100%"></select>
         </div>
       </div>
       <div class="row g-2 mt-2">
@@ -35,7 +33,7 @@ function renderBacklogView() {
         </div>
       </div>
       <div class="row g-2 mt-2">
-        <div class="col-12 text-center">
+        <div class="col-12">
           <button id="btn-add-tarefa" class="btn btn-primary" style="width:100%">Adicionar ao Backlog</button>
         </div>
       </div>
