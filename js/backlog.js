@@ -73,20 +73,71 @@ function renderBacklogList() {
   const tarefas = Store.getTarefas().filter(t => t.dataPlanejada !== Store.hoje());
   const objetivos = Store.getObjetivos();
   if (!tarefas.length) { listEl.innerHTML = '<div class="empty-state">Backlog vazio.</div>'; return; }
+  // Group tasks: first those without objective, then groups by objetivo (alphabetical)
+  const withoutObj = tarefas.filter(t => !t.objetivoId).sort((a,b) => a.titulo.localeCompare(b.titulo));
+  const withObj = tarefas.filter(t => t.objetivoId);
 
-  listEl.innerHTML = tarefas.map(t => `
-    <div class="task-item mb-2" data-id="${t.id}">
-      <div class="task-info">
-        <div class="task-title fw-semibold">${escHTML(t.titulo)}</div>
-        <div class="task-objetivo text-muted small">${escHTML(findObjetivo(objetivos, t.objetivoId).titulo)}</div>
-      </div>
-      <div class="action-icons d-flex align-items-center" style="margin-left:8px">
-        <button class="icon-btn text-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="visually-hidden">Agendar Hoje</span></button>
-        <button class="icon-btn text-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
-        <button class="icon-btn text-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
-      </div>
-    </div>
-  `).join('');
+  // build map objetivoId -> tasks
+  const groups = {};
+  withObj.forEach(t => {
+    groups[t.objetivoId] = groups[t.objetivoId] || [];
+    groups[t.objetivoId].push(t);
+  });
+
+  // sort objective ids by objective title
+  const objetivoOrder = Object.keys(groups).sort((a,b) => {
+    const ao = findObjetivo(objetivos, a).titulo || '';
+    const bo = findObjetivo(objetivos, b).titulo || '';
+    return ao.localeCompare(bo);
+  });
+
+  let html = '';
+
+  // render sem objetivo group first if any
+  if (withoutObj.length) {
+    html += `<div class="group-header">Sem objetivo</div>`;
+    withoutObj.forEach(t => {
+      html += `
+        <div class="task-item mb-2" data-id="${t.id}">
+          <div class="task-info">
+            <div class="task-title fw-semibold">${escHTML(t.titulo)}</div>
+            <div class="task-objetivo text-muted small">${escHTML('')}</div>
+          </div>
+          <div class="action-icons d-flex align-items-center" style="margin-left:8px">
+            <button class="icon-btn text-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i></button>
+            <button class="icon-btn text-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+            <button class="icon-btn text-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      `;
+    });
+    if (objetivoOrder.length) html += '<hr class="group-sep">';
+  }
+
+  // render objective groups
+  objetivoOrder.forEach((oid, idx) => {
+    const obj = findObjetivo(objetivos, oid);
+    html += `<div class="group-header" style="color:${obj.cor}">${escHTML(obj.titulo)}</div>`;
+    const list = groups[oid].sort((a,b) => a.titulo.localeCompare(b.titulo));
+    list.forEach(t => {
+      html += `
+        <div class="task-item mb-2" data-id="${t.id}">
+          <div class="task-info">
+            <div class="task-title fw-semibold">${escHTML(t.titulo)}</div>
+            <div class="task-objetivo text-muted small">${escHTML(obj.titulo)}</div>
+          </div>
+          <div class="action-icons d-flex align-items-center" style="margin-left:8px">
+            <button class="icon-btn text-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i></button>
+            <button class="icon-btn text-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+            <button class="icon-btn text-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      `;
+    });
+    if (idx < objetivoOrder.length - 1) html += '<hr class="group-sep">';
+  });
+
+  listEl.innerHTML = html;
 
   listEl.querySelectorAll('.task-item').forEach(el => {
     const id = el.getAttribute('data-id');
