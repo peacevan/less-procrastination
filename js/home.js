@@ -34,9 +34,12 @@ function renderHome() {
 
   atualizarMetricas(tarefasHoje);
   renderObjetivos(objetivos.filter(o => o.ativo));
-  renderPendencias(tarefasHoje.filter(t => t.progresso < 100), objetivos);
-  renderPlanejamento(tarefasHoje, objetivos);
-  renderAtrasadas(tarefas.filter(t => t.dataPlanejada < hoje && t.progresso < 100), objetivos);
+  // Pendências: tarefas do planejamento de hoje com progresso < 100
+  const pendencias = tarefasHoje.filter(t => t.progresso < 100);
+  renderPendencias(pendencias, objetivos);
+  // Concluídas: tarefas do planejamento de hoje com progresso === 100
+  const concluidas = tarefasHoje.filter(t => t.progresso === 100);
+  renderConcluidas(concluidas, objetivos);
 }
 
 function atualizarMetricas(tarefasHoje) {
@@ -98,32 +101,15 @@ function renderObjetivos(objetivos) {
   `).join('');
 }
 
-function renderPlanejamento(tarefas, objetivos) {
-  const listEl  = document.getElementById('planejamento-list');
-  const emptyEl = document.getElementById('planejamento-empty');
+function renderConcluidas(tarefas, objetivos) {
+  const listEl = document.getElementById('concluidas-list');
+  if (!listEl) return;
   if (!tarefas.length) {
-    listEl.style.display  = 'none';
-    emptyEl.style.display = 'block';
+    listEl.innerHTML = '<div class="empty-state">Nenhuma tarefa concluída hoje.</div>';
     return;
   }
-  emptyEl.style.display = 'none';
-  // Separate concluded tasks from remaining
-  const concluidas = tarefas.filter(t => t.progresso === 100);
-  const restantes = tarefas.filter(t => t.progresso < 100);
-
-  let html = '';
-  if (concluidas.length) {
-    html += '<div class="subsection"><h6 class="section-title">Concluídas</h6>';
-    html += concluidas.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
-    html += '</div>';
-  }
-  html += '<div class="subsection"><h6 class="section-title">Planejamento de Hoje</h6>';
-  html += restantes.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
-  html += '</div>';
-
-  listEl.innerHTML = html;
-  const displayed = concluidas.concat(restantes);
-  bindTaskClicks(listEl, displayed);
+  listEl.innerHTML = tarefas.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
+  bindTaskClicks(listEl, tarefas);
 }
 
 function renderPendencias(pendencias, objetivos) {
@@ -136,12 +122,8 @@ function renderPendencias(pendencias, objetivos) {
 }
 
 function renderAtrasadas(atrasadas, objetivos) {
-  const section = document.getElementById('section-atrasadas');
-  if (!atrasadas.length) { section.style.display = 'none'; return; }
-  section.style.display = 'block';
-  const el = document.getElementById('atrasadas-list');
-  el.innerHTML = atrasadas.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
-  bindTaskClicks(el, atrasadas);
+  // Atrasadas card removed from UI; keep noop for compatibility
+  return;
 }
 
 function bindTaskClicks(container, tarefas) {

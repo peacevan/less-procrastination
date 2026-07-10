@@ -29,6 +29,9 @@ Para lembrar imediatamente do que preciso executar.
 
  - Remover o cartão de "Histórico de Execução" (heatmap) da Home
  - No Planejamento de Hoje: tarefas concluídas devem aparecer em uma subseção "Concluídas"; tarefas concluídas não aparecem no card de Pendências.
+ - A Home mostra apenas dois cards relacionados ao planejamento: `Pendências de Hoje` e `Concluídas`.
+	 - `Pendências de Hoje`: tarefas do planejamento para hoje com `progresso < 100`.
+	 - `Concluídas`: tarefas do planejamento para hoje com `progresso === 100`.
 
 ---
 
