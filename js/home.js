@@ -58,11 +58,36 @@ function initProgressSheet() {
       const horaInicio = document.getElementById('progress-hora-inicio').value || null;
       const horaFim = document.getElementById('progress-hora-fim').value || null;
       const observacao = document.getElementById('progress-observacao').value || '';
+      const novoProgresso = parseInt(btn.dataset.value, 10);
 
-      salvarProgresso(_activeTarefaId, parseInt(btn.dataset.value, 10), { horaInicio, horaFim, observacao });
+      // if user is starting the task (was 0 and now >0), check for important pendings
+      const tarefas = Store.getTarefas();
+      const tarefa = tarefas.find(t => t.id === _activeTarefaId) || {};
+      const estavaZero = (tarefa.progresso === 0 || tarefa.progresso === undefined);
+      if (estavaZero && novoProgresso > 0) {
+        if (hasImportantPendings(_activeTarefaId)) {
+          const ok = confirm('Você possui tarefas importantes pendentes. Deseja realmente iniciar outra atividade?');
+          if (!ok) return;
+        }
+      }
+
+      salvarProgresso(_activeTarefaId, novoProgresso, { horaInicio, horaFim, observacao });
       closeSheet();
     });
   });
+}
+
+function hasImportantPendings(activeId) {
+  const hoje = Store.hoje();
+  const tarefas = Store.getTarefas();
+  const now = new Date();
+  for (const t of tarefas) {
+    if (t.id === activeId) continue;
+    if ((typeof Status !== 'undefined') && Status.computeStatus(t, now) === 'atrasada' && t.progresso < 100) return true;
+    if (t.dataPlanejada === hoje && t.progresso < 100) return true;
+    if (t.prioridade === 'alta' && t.progresso < 100) return true;
+  }
+  return false;
 }
 
 function openSheet(tarefaId, titulo, progressoAtual) {
