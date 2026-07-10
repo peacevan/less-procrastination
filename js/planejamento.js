@@ -67,6 +67,33 @@ function renderPlanejamentoList() {
     el.querySelector('.btn-down').addEventListener('click', () => moveTarefa(id, 1));
     el.querySelector('.btn-unplan').addEventListener('click', () => unplanTarefa(id));
   });
+
+  // initialize SortableJS if available
+  if (typeof Sortable !== 'undefined') {
+    try {
+      if (listEl._sortableInstance) listEl._sortableInstance.destroy();
+      listEl._sortableInstance = new Sortable(listEl, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        onEnd: function () {
+          const ids = Array.from(listEl.querySelectorAll('.planejamento-row')).map(el => el.getAttribute('data-id'));
+          const hoje = Store.hoje();
+          const planejamentos = Store.getPlanejamentos();
+          let plan = planejamentos.find(p => p.data === hoje);
+          if (!plan) {
+            plan = { data: hoje, tarefaIds: [] };
+            planejamentos.push(plan);
+          }
+          plan.tarefaIds = ids;
+          Store.savePlanejamentos(planejamentos);
+          // re-render to re-bind buttons
+          renderPlanejamentoList();
+        }
+      });
+    } catch (e) {
+      console.warn('Sortable init failed', e);
+    }
+  }
 }
 
 function moveTarefa(id, delta) {

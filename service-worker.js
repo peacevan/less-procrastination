@@ -9,7 +9,9 @@ const ASSETS = [
   '/index.html',
   '/css/app.css',
   '/js/store.js',
-  '/js/home.js'
+  '/js/home.js',
+  'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js',
+  '/js/planejamento.js'
 ];
 
 self.addEventListener('install', event => {
