@@ -51,3 +51,44 @@ Então devo ver essas tarefas listadas como planejamento diário.
 ## Observação de Implementação
 
 - Implementação como SPA: **Sim**. O Planejamento Diário será uma `view` cliente; ações devem atualizar o estado sem recarregar a página.
+
+---
+
+## Melhoria Futura: Drag-and-Drop (Reordenar Planejamento)
+
+Descrição:
+
+- Permitir que o usuário reordene as tarefas planejadas arrastando e soltando (drag & drop) diretamente na tela de Planejamento.
+- Possível extensão: arrastar tarefas do Backlog para o Planejamento (agendar por drag), ou arrastar entre timeslots caso seja adicionado agendamento por horário.
+
+Objetivos:
+
+- Melhorar a usabilidade em dispositivos móveis e desktop, tornando a reordenação mais rápida e intuitiva.
+- Persistir a nova ordem em `lp_planejamentos` (atualizar o array `tarefaIds`).
+
+Recomendações técnicas:
+
+- Usar SortableJS (CDN ou versão local) — opção recomendada por simplicidade e suporte a touch.
+	- Inicializar Sortable na lista de elementos do Planejamento.
+	- No evento `onEnd`, gravar a nova ordem em `Store.savePlanejamentos(...)` e re-renderizar a view.
+- Alternativa: implementar HTML5 Drag & Drop nativo — sem dependências, porém exige tratamento extra para touch e acessibilidade.
+
+Offline / PWA:
+
+- Se a biblioteca for carregada via CDN, o PWA deve cacheá-la no `service-worker.js` para garantir funcionamento offline após o primeiro carregamento.
+- Melhor prática para ambientes sem conexão confiável: incluir uma cópia local de `Sortable.min.js` em `js/vendor/` e referenciar localmente.
+
+Accessibility / QA:
+
+- Garantir que ações de reordenação sejam acessíveis via teclado (alternativa: botões de mover para cima/baixo, que já existem).
+- Testar em iOS/Android (touch), em navegadores desktop e em modo PWA (instalado/offline).
+- Escrever testes manuais: arrastar item e verificar `lp_planejamentos` atualizado; arrastar do Backlog para Planejamento (se implementado).
+
+Prioridade e estimativa:
+
+- Estimativa: 0.5–2 horas dependendo do escopo (apenas reorder: ~15–30 min; drag entre listas: ~30–60 min; implementação nativa: ~1–2h).
+
+Notas:
+
+- Manter suporte às ações alternativas (setas mover cima/baixo) para usuários que não usam drag.
+- Evitar mudanças que quebrem a persistência atual (`dataPlanejada`, `tarefaIds`) — o handler deve apenas reordenar o array existente.
