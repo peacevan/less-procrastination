@@ -41,38 +41,6 @@ function renderBacklogView() {
     <div id="lista-backlog"></div>
   `;
 
-  populateObjetivoOptions();
-  document.getElementById('btn-add-tarefa').addEventListener('click', addTarefaFromBacklog);
-  renderBacklogList();
-}
-
-function populateObjetivoOptions() {
-  const sel = document.getElementById('novo-objetivo');
-  const objetivos = Store.getObjetivos();
-  sel.innerHTML = `<option value="">(sem objetivo)</option>` + objetivos.map(o => `<option value="${o.id}">${escHTML(o.titulo)}</option>`).join('');
-}
-
-function addTarefaFromBacklog() {
-  const titulo = document.getElementById('novo-titulo').value.trim();
-  const objetivoId = document.getElementById('novo-objetivo').value || null;
-  const prioridade = document.getElementById('novo-prioridade').value || 'media';
-  const peso = Math.max(1, parseInt(document.getElementById('novo-peso').value || '1', 10));
-  if (!titulo) return alert('Digite o título da tarefa.');
-
-  const tarefas = Store.getTarefas();
-  const id = 't' + Date.now();
-  const nova = { id, objetivoId, titulo, prioridade, peso, progresso: 0, dataPlanejada: null, dataCriacao: new Date().toISOString().split('T')[0], subtarefas: [] };
-  tarefas.push(nova);
-  Store.saveTarefas(tarefas);
-  document.getElementById('novo-titulo').value = '';
-  renderBacklogList();
-}
-
-function renderBacklogList() {
-  const listEl = document.getElementById('lista-backlog');
-  const tarefas = Store.getTarefas().filter(t => t.dataPlanejada !== Store.hoje());
-  const objetivos = Store.getObjetivos();
-  if (!tarefas.length) { listEl.innerHTML = '<div class="empty-state">Backlog vazio.</div>'; return; }
   // Group tasks: first those without objective, then groups by objetivo (alphabetical)
   const withoutObj = tarefas.filter(t => !t.objetivoId).sort((a,b) => a.titulo.localeCompare(b.titulo));
   const withObj = tarefas.filter(t => t.objetivoId);
@@ -93,19 +61,79 @@ function renderBacklogList() {
 
   let html = '';
 
-  // helper for collapsed state persisted in localStorage
-  const COLLAPSE_KEY = 'lp_backlog_collapsed';
-  function loadCollapsed() {
-    try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY)) || []; } catch { return []; }
+  const groupState = loadBacklogGroupState();
+
+  // helper to render a group container
+  function renderGroup(title, id, items, color) {
+    const count = items.length;
+    const collapsed = !!groupState[id];
+    let h = `<div class="group" data-oid="${id}">`;
+    h += `<div class="group-header" data-oid="${id}" style="color:${color || 'inherit'}">`;
+    h += `<span class="group-title">${escHTML(title)}</span>`;
+    h += `<span class="group-count">${count}</span>`;
+    h += `<button class="collapse-toggle" aria-label="Expandir/Retrair">`;
+    h += `<i class="bi ${collapsed ? 'bi-chevron-down' : 'bi-chevron-up'}" aria-hidden="true"></i>`;
+    h += `</button></div>`;
+    h += `<div class="group-list${collapsed ? ' collapsed' : ''}">`;
+    items.forEach(t => {
+      h += `
+        <div class="task-item mb-2" data-id="${t.id}">
+          <div class="task-info">
+            <div class="task-title fw-semibold">${escHTML(t.titulo)}</div>
+          </div>
+          <div class="action-icons d-flex align-items-center" style="margin-left:8px">
+            <button class="icon-btn text-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i></button>
+            <button class="icon-btn text-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+            <button class="icon-btn text-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      `;
+    });
+    h += `</div></div>`;
+    return h;
   }
-  function saveCollapsed(arr) { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(arr)); }
-  const collapsedArr = loadCollapsed();
 
   // render sem objetivo group first if any
   if (withoutObj.length) {
-    const gid = 'none';
-    const collapsed = collapsedArr.includes(gid);
-    html += `<div class="group-header" data-group="${gid}" role="button" tabindex="0">Sem objetivo <span class="group-count">(${withoutObj.length})</span> <i class="bi bi-chevron-down group-chevron" aria-hidden="true"></i></div>`;
+    html += renderGroup('Sem objetivo', 'noobj', withoutObj);
+    if (objetivoOrder.length) html += '<hr class="group-sep">';
+  }
+
+  // render objective groups
+  objetivoOrder.forEach((oid, idx) => {
+    const obj = findObjetivo(objetivos, oid);
+    const list = groups[oid].sort((a,b) => a.titulo.localeCompare(b.titulo));
+    html += renderGroup(obj.titulo, oid, list, obj.cor);
+    if (idx < objetivoOrder.length - 1) html += '<hr class="group-sep">';
+  });
+
+  listEl.innerHTML = html;
+
+  // bind group toggles
+  listEl.querySelectorAll('.group-header').forEach(h => {
+    h.addEventListener('click', (e) => {
+      const oid = h.getAttribute('data-oid');
+      const group = listEl.querySelector(`.group[data-oid="${oid}"] .group-list`);
+      if (!group) return;
+      const collapsed = group.classList.toggle('collapsed');
+      // update icon
+      const icon = h.querySelector('.collapse-toggle i');
+      if (icon) icon.className = 'bi ' + (collapsed ? 'bi-chevron-down' : 'bi-chevron-up');
+      // persist state
+      saveBacklogGroupState(oid, collapsed);
+    });
+  });
+
+  // bind task action buttons
+  listEl.querySelectorAll('.task-item').forEach(el => {
+    const id = el.getAttribute('data-id');
+    const del = el.querySelector('.btn-del');
+    const edit = el.querySelector('.btn-edit');
+    const sch = el.querySelector('.btn-schedule');
+    if (del) del.addEventListener('click', (ev) => { ev.stopPropagation(); deleteTarefa(id); });
+    if (edit) edit.addEventListener('click', (ev) => { ev.stopPropagation(); editTarefa(id); });
+    if (sch) sch.addEventListener('click', (ev) => { ev.stopPropagation(); scheduleHoje(id); });
+  });
     html += `<div class="group-body" data-group="${gid}"${collapsed ? ' style="display:none"' : ''}>`;
     withoutObj.forEach(t => {
       html += `
@@ -224,4 +252,17 @@ function scheduleHoje(id) {
   const t = tarefas.find(x => x.id === id);
   if (t) { t.dataPlanejada = hoje; Store.saveTarefas(tarefas); }
   renderBacklogList();
+}
+
+// Persist collapsed state of backlog groups
+function loadBacklogGroupState() {
+  try {
+    return JSON.parse(localStorage.getItem('lp_backlog_groups') || '{}');
+  } catch { return {}; }
+}
+
+function saveBacklogGroupState(oid, collapsed) {
+  const s = loadBacklogGroupState();
+  s[oid] = !!collapsed;
+  localStorage.setItem('lp_backlog_groups', JSON.stringify(s));
 }
