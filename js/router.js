@@ -7,6 +7,7 @@
     '/objetivos': 'objetivos',
     '/backlog': 'backlog',
     '/planejamento': 'planejamento',
+    '/execucao': 'execucao',
     '/dashboard': 'dashboard'
   };
 

@@ -393,12 +393,28 @@ body {
   gap: 2px;
   text-decoration: none;
   color: var(--color-muted);
-  font-size: 0.62rem;
-  padding: 0.35rem 0.75rem;
+  font-size: 0.58rem;
+  padding: 0.3rem 0.4rem;
   border-radius: 10px;
   transition: color 0.15s;
   font-weight: 500;
+  flex: 1;
 }
-.bottom-nav .nav-item i { font-size: 1.25rem; }
+.bottom-nav .nav-item i { font-size: 1.2rem; }
 .bottom-nav .nav-item.active { color: var(--color-primary); }
 .bottom-nav .nav-item:hover  { color: var(--color-primary); }
+
+/* ---- Execução card ---- */
+.execucao-card-ativa {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-radius: 14px;
+  border: 1.5px solid #86efac !important;
+  margin-bottom: 1rem;
+}
+.execucao-card-ativa .card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text);
+  word-break: break-word;
+  white-space: normal;
+}
