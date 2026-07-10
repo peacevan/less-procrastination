@@ -187,7 +187,7 @@ function taskItemHTML(tarefa, objetivo) {
 
   const statusIcon = {
     'concluido': '<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>',
-    'nao_iniciada': '<i class="bi bi-circle text-muted" aria-hidden="true"></i>',
+    'nao_iniciada': '<i class="bi bi-clock text-muted" aria-hidden="true"></i>',
     'em_andamento': '<i class="bi bi-clock text-warning" aria-hidden="true"></i>',
     'atrasada': '<i class="bi bi-clock-fill text-danger" aria-hidden="true"></i>'
   }[status] || '<i class="bi bi-circle text-muted" aria-hidden="true"></i>';
