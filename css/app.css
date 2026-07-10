@@ -138,11 +138,27 @@ body {
   color: var(--color-text);
 }
 
-.task-meta {
+.task-objetivo {
   font-size: 0.72rem;
-  font-weight: 500;
+  color: var(--color-muted);
   margin-top: 2px;
 }
+
+/* compact icon-only buttons used in action lists */
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.25rem;
+  margin-left: 0.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.icon-btn i { font-size: 1.05rem; }
+.icon-btn:focus { outline: 2px solid rgba(79,70,229,0.15); }
 
 .task-progress { flex-shrink: 0; }
 

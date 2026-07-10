@@ -73,13 +73,13 @@ function renderBacklogList() {
   listEl.innerHTML = tarefas.map(t => `
     <div class="task-item mb-2" data-id="${t.id}">
       <div class="task-info">
-        <div class="task-title">${escHTML(t.titulo)}</div>
-        <div class="task-meta">${escHTML(findObjetivo(objetivos, t.objetivoId).titulo)}</div>
+        <div class="task-title fw-semibold">${escHTML(t.titulo)}</div>
+        <div class="task-objetivo text-muted small">${escHTML(findObjetivo(objetivos, t.objetivoId).titulo)}</div>
       </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-outline-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="visually-hidden">Agendar Hoje</span></button>
-        <button class="btn btn-sm btn-outline-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
-        <button class="btn btn-sm btn-outline-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
+      <div class="action-icons d-flex align-items-center" style="margin-left:8px">
+        <button class="icon-btn text-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="visually-hidden">Agendar Hoje</span></button>
+        <button class="icon-btn text-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+        <button class="icon-btn text-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
       </div>
     </div>
   `).join('');
