@@ -175,6 +175,19 @@ Toda tarefa possui
 - peso
 - progresso
 
+Campos adicionais (agora obrigatórios/compatíveis):
+
+- `horaInicioPrevista`: ISO datetime string com início previsto (ex.: `2026-07-10T09:00:00`).
+- `horaFimEstimado`: ISO datetime string com fim estimado.
+- `observacao`: texto livre, não exibido na Home (armazenamento para detalhes).
+
+Status calculado (regra):
+
+- `concluido` quando `progresso === 100`.
+- `atrasada` quando agora > `horaFimEstimado` e `progresso < 100`.
+- `em_andamento` quando está dentro do intervalo e `0 < progresso < 100`.
+- `nao_iniciada` quando `progresso === 0`.
+
 ---
 
 ## Subtarefas
@@ -269,7 +282,7 @@ Ela deverá abrir mostrando:
 
 ## Taxa de procrastinação
 
-## Heatmap
+## Heatmap (removido da Home)
 
 ## Próximo planejamento
 
@@ -293,23 +306,7 @@ Categorias
 
 # Heatmap
 
-Inspirado no GitHub.
-
-Cada quadrado representa um dia.
-
-Cor baseada na execução.
-
-100% 🟩
-
-75% 🟨
-
-50% 🟧
-
-25% 🟥
-
-0% ⬜
-
----
+## Próximo planejamento
 
 # Importação
 

@@ -65,6 +65,14 @@ const Store = (() => {
       { id: 't6', objetivoId: 'o3', titulo: 'Revisar documentação',      prioridade: 'baixa', peso: 1, progresso: 25,  dataPlanejada: diasAtras(3),  dataCriacao: diasAtras(7), subtarefas: [] }
     ];
 
+    // Add default scheduling fields and observação
+    tarefas.forEach(t => {
+      const dp = t.dataPlanejada;
+      if (!t.horaInicioPrevista) t.horaInicioPrevista = dp + 'T09:00:00';
+      if (!t.horaFimEstimado)   t.horaFimEstimado   = dp + 'T10:00:00';
+      if (t.observacao === undefined) t.observacao = '';
+    });
+
     const planejamentos = [
       { data, tarefaIds: ['t1', 't2', 't3', 't4'] }
     ];

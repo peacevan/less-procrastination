@@ -27,6 +27,9 @@ Para lembrar imediatamente do que preciso executar.
 - Seleção salva imediatamente e atualiza execução/procrastinação sem recarregar
 - Seletor deve fechar ao tocar fora ou após selecionar
 
+ - Remover o cartão de "Histórico de Execução" (heatmap) da Home
+ - No Planejamento de Hoje: tarefas concluídas devem aparecer em uma subseção "Concluídas"; tarefas concluídas não aparecem no card de Pendências.
+
 ---
 
 ## BDD

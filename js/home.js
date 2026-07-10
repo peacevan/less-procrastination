@@ -34,10 +34,9 @@ function renderHome() {
 
   atualizarMetricas(tarefasHoje);
   renderObjetivos(objetivos.filter(o => o.ativo));
-  renderPlanejamento(tarefasHoje, objetivos);
   renderPendencias(tarefasHoje.filter(t => t.progresso < 100), objetivos);
+  renderPlanejamento(tarefasHoje, objetivos);
   renderAtrasadas(tarefas.filter(t => t.dataPlanejada < hoje && t.progresso < 100), objetivos);
-  renderHeatmap(execucoes, hoje, Store.calcExecucao(tarefasHoje));
 }
 
 function atualizarMetricas(tarefasHoje) {
@@ -108,8 +107,23 @@ function renderPlanejamento(tarefas, objetivos) {
     return;
   }
   emptyEl.style.display = 'none';
-  listEl.innerHTML = tarefas.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
-  bindTaskClicks(listEl, tarefas);
+  // Separate concluded tasks from remaining
+  const concluidas = tarefas.filter(t => t.progresso === 100);
+  const restantes = tarefas.filter(t => t.progresso < 100);
+
+  let html = '';
+  if (concluidas.length) {
+    html += '<div class="subsection"><h6 class="section-title">Concluídas</h6>';
+    html += concluidas.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
+    html += '</div>';
+  }
+  html += '<div class="subsection"><h6 class="section-title">Planejamento de Hoje</h6>';
+  html += restantes.map(t => taskItemHTML(t, findObjetivo(objetivos, t.objetivoId))).join('');
+  html += '</div>';
+
+  listEl.innerHTML = html;
+  const displayed = concluidas.concat(restantes);
+  bindTaskClicks(listEl, displayed);
 }
 
 function renderPendencias(pendencias, objetivos) {
@@ -137,25 +151,8 @@ function bindTaskClicks(container, tarefas) {
 }
 
 function renderHeatmap(execucoes, hoje, execucaoHoje) {
-  const el = document.getElementById('heatmap');
-  const mapa = {};
-  execucoes.forEach(e => { mapa[e.data] = e.execucao; });
-  mapa[hoje] = execucaoHoje;
-
-  const dias = [];
-  for (let i = 90; i >= 0; i--) dias.push(Store.diasAtras(i));
-
-  const semanas = [];
-  for (let i = 0; i < dias.length; i += 7) semanas.push(dias.slice(i, i + 7));
-
-  el.innerHTML = semanas.map(semana => `
-    <div class="heatmap-week">
-      ${semana.map(dia => {
-        const val = mapa[dia];
-        return `<div class="heatmap-cell ${heatClass(val)}" title="${val !== undefined ? dia + ': ' + val + '%' : dia}"></div>`;
-      }).join('')}
-    </div>
-  `).join('');
+  // heatmap removed — function kept as noop for compatibility
+  return;
 }
 
 // ----- Helpers -----
@@ -175,14 +172,36 @@ function findObjetivo(objetivos, id) {
 
 function taskItemHTML(tarefa, objetivo) {
   const progClass = { 100: 'p-100', 75: 'p-75', 50: 'p-50', 25: 'p-25', 0: 'p-0' }[tarefa.progresso] || 'p-0';
+  const now = new Date();
+  const status = (typeof Status !== 'undefined') ? Status.computeStatus(tarefa, now) : 'nao_iniciada';
+  const statusLabel = {
+    'concluido': 'Concluído',
+    'nao_iniciada': 'Não iniciada',
+    'em_andamento': 'Em andamento',
+    'atrasada': 'Atrasada'
+  }[status] || status;
+
+  const inicio = tarefa.horaInicioPrevista ? new Date(tarefa.horaInicioPrevista) : null;
+  const fim = tarefa.horaFimEstimado ? new Date(tarefa.horaFimEstimado) : null;
+  const timeStr = inicio && fim
+    ? (inicio.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' → ' + fim.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+    : '';
+
+  // classes
+  const classes = ['task-item'];
+  if (status === 'atrasada') classes.push('atrasada');
+  if (status === 'em_andamento') classes.push('em-andamento');
+  if (tarefa.progresso < 100 && tarefa.dataPlanejada === Store.hoje()) classes.push('pendencia');
+
   return `
-    <div class="task-item" role="button" tabindex="0">
+    <div class="${classes.join(' ')}" role="button" tabindex="0">
       <div class="task-priority priority-${tarefa.prioridade}"></div>
       <div class="task-info">
         <div class="task-title">${escHTML(tarefa.titulo)}</div>
-        <div class="task-meta" style="color:${objetivo.cor}">${escHTML(objetivo.titulo)}</div>
+        <div class="task-meta" style="color:${objetivo.cor}">${escHTML(objetivo.titulo)} ${timeStr ? ' · ' + timeStr : ''}</div>
       </div>
       <div class="task-progress">
+        <span class="status-badge">${escHTML(statusLabel)}</span>
         <span class="progress-badge ${progClass}">${tarefa.progresso}%</span>
       </div>
     </div>
