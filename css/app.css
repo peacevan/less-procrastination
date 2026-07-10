@@ -77,6 +77,17 @@ body {
   box-shadow: none;
 }
 
+/* SPA full view: main layout occupies full viewport width and removes card borders */
+.spa-full {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 0; /* let sections control padding */
+}
+.spa-full .section-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .section-title {
   color: var(--color-muted);
   text-transform: uppercase;

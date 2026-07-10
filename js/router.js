@@ -27,6 +27,8 @@
       // remove SPA view if present
       const spaView = document.getElementById('spa-view');
       if (spaView) spaView.remove();
+      // restore main layout
+      main.classList.remove('spa-full');
       homeChildren.forEach(n => n.style.display = '');
       // Prefer explicit SPA initializer if provided
       if (typeof window.init_home === 'function') return window.init_home();
@@ -44,6 +46,8 @@
       spaView.id = 'spa-view';
       main.appendChild(spaView);
     }
+    // make main full-bleed for SPA views
+    main.classList.add('spa-full');
 
     // load fragment into spaView
     const url = `pages/${view}.html`;
