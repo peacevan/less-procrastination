@@ -24,6 +24,10 @@ Para saber exatamente o que devo executar e manter o foco.
 - Mostrar o objetivo associado a cada tarefa planejada
 - O planejamento deve ser persistido localmente
 
+- Permitir planejar tarefas para Amanha e visualizar planejamento semanal (visão semanal placeholder)
+- Permitir adicionar atividade avulsa ou criada associada a um objetivo diretamente na tela de Planejamento
+
+
 ---
 
 ## BDD
@@ -51,6 +55,22 @@ Então devo ver essas tarefas listadas como planejamento diário.
 ## Observação de Implementação
 
 - Implementação como SPA: **Sim**. O Planejamento Diário será uma `view` cliente; ações devem atualizar o estado sem recarregar a página.
+
+- Layout:
+	- Título da atividade em negrito; rótulo do objetivo abaixo em texto menor e mutado.
+	- Botões de ação (mover cima/baixo, remover) com ícones e `btn-sm` para reduzir espaço.
+	- Espaçamento reduzido entre itens para melhorar densidade de informação.
+
+- Navegação/Views:
+	- Três abas: `Hoje`, `Amanhã`, `Semanal`.
+	- `Hoje` e `Amanhã` mostram os planejamentos por data e permitem reordenar (drag & drop) e editar.
+	- `Semanal`: placeholder informando que visão semanal será implementada futuramente.
+
+- Adicionar atividade:
+	- Campo compacto no topo da view para criar atividade avulsa ou associar a um objetivo existente.
+	- Ao adicionar, cria-se uma nova `tarefa` com `dataPlanejada` igual à aba selecionada e adiciona-se seu id em `lp_planejamentos`.
+
+Status: Implementado (Hoje/Amanhã abas, add avulso/por objetivo, layout ajustado). Drag-and-drop já integrado para reordenação.
 
 ---
 
