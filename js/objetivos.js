@@ -63,8 +63,8 @@ function renderObjetivosList() {
           <div class="form-check form-switch">
             <input class="form-check-input objetivo-toggle" type="checkbox" ${o.ativo ? 'checked' : ''}>
           </div>
-          <button class="btn btn-sm btn-outline-secondary btn-edit">Editar</button>
-          <button class="btn btn-sm btn-outline-danger btn-del">Excluir</button>
+          <button class="btn btn-sm btn-outline-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+          <button class="btn btn-sm btn-outline-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
         </div>
       </div>
     </div>
