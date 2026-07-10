@@ -64,12 +64,23 @@
   <div id="progress-sheet" class="progress-sheet" role="dialog" aria-modal="true">
     <div class="progress-sheet-handle"></div>
     <p class="progress-sheet-title" id="progress-sheet-title"></p>
-    <div class="progress-options">
-      <button class="prog-btn" data-value="0">0%</button>
-      <button class="prog-btn" data-value="25">25%</button>
-      <button class="prog-btn" data-value="50">50%</button>
-      <button class="prog-btn" data-value="75">75%</button>
-      <button class="prog-btn" data-value="100">100%</button>
+    <div class="progress-form">
+      <label for="progress-hora-inicio" class="form-label">Hora Início Prevista</label>
+      <input id="progress-hora-inicio" class="form-control" type="datetime-local">
+
+      <label for="progress-hora-fim" class="form-label">Hora Fim Estimada</label>
+      <input id="progress-hora-fim" class="form-control" type="datetime-local">
+
+      <label for="progress-observacao" class="form-label">Observação</label>
+      <textarea id="progress-observacao" class="form-control" rows="3" placeholder="Notas sobre a tarefa (não visível na Home)"></textarea>
+
+      <div class="progress-options">
+        <button class="prog-btn" data-value="0">0%</button>
+        <button class="prog-btn" data-value="25">25%</button>
+        <button class="prog-btn" data-value="50">50%</button>
+        <button class="prog-btn" data-value="75">75%</button>
+        <button class="prog-btn" data-value="100">100%</button>
+      </div>
     </div>
   </div>
 

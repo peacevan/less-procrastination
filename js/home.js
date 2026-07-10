@@ -54,7 +54,12 @@ function initProgressSheet() {
   document.getElementById('progress-overlay').addEventListener('click', closeSheet);
   document.querySelectorAll('.prog-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      salvarProgresso(_activeTarefaId, parseInt(btn.dataset.value, 10));
+      // read additional fields
+      const horaInicio = document.getElementById('progress-hora-inicio').value || null;
+      const horaFim = document.getElementById('progress-hora-fim').value || null;
+      const observacao = document.getElementById('progress-observacao').value || '';
+
+      salvarProgresso(_activeTarefaId, parseInt(btn.dataset.value, 10), { horaInicio, horaFim, observacao });
       closeSheet();
     });
   });
@@ -68,6 +73,20 @@ function openSheet(tarefaId, titulo, progressoAtual) {
   });
   document.getElementById('progress-overlay').classList.add('open');
   document.getElementById('progress-sheet').classList.add('open');
+
+  // populate fields from tarefa
+  const tarefas = Store.getTarefas();
+  const t = tarefas.find(x => x.id === tarefaId) || {};
+  const inicioEl = document.getElementById('progress-hora-inicio');
+  const fimEl = document.getElementById('progress-hora-fim');
+  const obsEl = document.getElementById('progress-observacao');
+  if (t.horaInicioPrevista) {
+    inicioEl.value = t.horaInicioPrevista.replace(':00Z', '').replace('Z','');
+  } else inicioEl.value = '';
+  if (t.horaFimEstimado) {
+    fimEl.value = t.horaFimEstimado.replace(':00Z', '').replace('Z','');
+  } else fimEl.value = '';
+  obsEl.value = t.observacao || '';
 }
 
 function closeSheet() {
@@ -76,11 +95,14 @@ function closeSheet() {
   document.getElementById('progress-sheet').classList.remove('open');
 }
 
-function salvarProgresso(tarefaId, novoProgresso) {
+function salvarProgresso(tarefaId, novoProgresso, opts = {}) {
   const tarefas = Store.getTarefas();
   const idx = tarefas.findIndex(t => t.id === tarefaId);
   if (idx === -1) return;
   tarefas[idx].progresso = novoProgresso;
+  if (opts.horaInicio !== undefined && opts.horaInicio !== null) tarefas[idx].horaInicioPrevista = opts.horaInicio;
+  if (opts.horaFim !== undefined && opts.horaFim !== null) tarefas[idx].horaFimEstimado = opts.horaFim;
+  if (opts.observacao !== undefined) tarefas[idx].observacao = opts.observacao;
   Store.saveTarefas(tarefas);
   renderHome();
 }
