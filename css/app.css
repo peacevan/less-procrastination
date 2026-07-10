@@ -184,12 +184,19 @@ body {
   padding: 0.6rem 0.4rem;
   font-size: 0.95rem;
   background: transparent;
+  color: var(--color-success);
 }
 .group-sep {
   border: 0;
-  border-top: 1px solid #eef2ff;
+  border-top: 1px solid #e5e7eb; /* gray separator */
   margin: 0.5rem 0;
 }
+
+.group-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.group-header .group-count { color: var(--color-muted); font-weight:600; font-size:0.9rem; margin-left:8px }
+.group-header .group-chevron { transition: transform 0.15s ease; }
+.group-header.collapsed .group-chevron { transform: rotate(-90deg); }
+.group-body { padding-left: 0.25rem; }
 
 .task-progress { flex-shrink: 0; }
 
