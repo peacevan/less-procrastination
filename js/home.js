@@ -185,6 +185,13 @@ function taskItemHTML(tarefa, objetivo) {
     'atrasada': 'Atrasada'
   }[status] || status;
 
+  const statusIcon = {
+    'concluido': '<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>',
+    'nao_iniciada': '<i class="bi bi-circle text-muted" aria-hidden="true"></i>',
+    'em_andamento': '<i class="bi bi-clock text-warning" aria-hidden="true"></i>',
+    'atrasada': '<i class="bi bi-clock-fill text-danger" aria-hidden="true"></i>'
+  }[status] || '<i class="bi bi-circle text-muted" aria-hidden="true"></i>';
+
   const inicio = tarefa.horaInicioPrevista ? new Date(tarefa.horaInicioPrevista) : null;
   const fim = tarefa.horaFimEstimado ? new Date(tarefa.horaFimEstimado) : null;
   const timeStr = inicio && fim
@@ -205,7 +212,7 @@ function taskItemHTML(tarefa, objetivo) {
         <div class="task-meta" style="color:${objetivo.cor}">${escHTML(objetivo.titulo)} ${timeStr ? ' · ' + timeStr : ''}</div>
       </div>
       <div class="task-progress">
-        <span class="status-badge">${escHTML(statusLabel)}</span>
+        <span class="status-icon" title="${escHTML(statusLabel)}">${statusIcon}<span class="visually-hidden">${escHTML(statusLabel)}</span></span>
         <span class="progress-badge ${progClass}">${tarefa.progresso}%</span>
       </div>
     </div>

@@ -159,6 +159,11 @@ body {
 .progress-badge.p-25  { background: #fee2e2; color: #b91c1c; }
 .progress-badge.p-0   { background: #f1f5f9; color: #64748b; }
 
+/* Status icon styling */
+.status-icon { display: inline-flex; align-items: center; gap: 0.45rem; margin-right: 0.4rem; }
+.status-icon i { font-size: 1.2rem; line-height: 1; }
+.status-icon .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
 /* ---- Objetivo Items ---- */
 .objetivo-item {
   display: flex;
