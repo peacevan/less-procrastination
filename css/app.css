@@ -418,3 +418,24 @@ body {
   word-break: break-word;
   white-space: normal;
 }
+
+/* Dashboard heatmap */
+.heatmap { display:flex; flex-wrap:wrap; gap:4px; align-items:center }
+.heatmap-day { width:14px; height:14px; border-radius:3px; background:#f1f5f9 }
+.heatmap-0 { background:#f8fafc }
+.heatmap-25 { background:#d1fae5 }
+.heatmap-50 { background:#86efac }
+.heatmap-75 { background:#16a34a }
+.heatmap-100 { background:#166534 }
+.heatmap-legend { display:flex; gap:6px; align-items:center; margin-top:6px }
+.heatmap-legend .box { width:12px; height:12px; border-radius:2px }
+
+/* Cronômetro display */
+.execucao-crono-display {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  letter-spacing: .02em;
+  min-width: 5ch;
+}

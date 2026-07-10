@@ -54,10 +54,54 @@ function init_dashboard() {
       <h6 class="section-title"><i class="bi bi-clock-history me-1"></i>Últimas tarefas</h6>
       <div id="dash-recent-list"></div>
     </div>
+    
+    <div class="section-card mt-3">
+      <h6 class="section-title"><i class="bi bi-calendar-week me-1"></i>Histórico (14 dias)</h6>
+      <canvas id="dash-line" width="400" height="120"></canvas>
+    </div>
+
+    <div class="section-card mt-3">
+      <h6 class="section-title"><i class="bi bi-grid-3x3-gap-fill me-1"></i>Heatmap de Execução (90 dias)</h6>
+      <div id="dash-heatmap" class="heatmap" aria-hidden="false"></div>
+      <div class="heatmap-legend" aria-hidden="false"><div class="box heatmap-0"></div><div class="box heatmap-25"></div><div class="box heatmap-50"></div><div class="box heatmap-75"></div><div class="box heatmap-100"></div></div>
+    </div>
   `;
 
   renderDashObjetivos(objetivos, tarefas);
   renderDashRecent(tarefas);
+  renderDashLineChart();
+  renderDashHeatmap();
+}
+
+function renderDashLineChart() {
+  const ctx = document.getElementById('dash-line');
+  if (!ctx || typeof Chart === 'undefined') return;
+  const execs = Store.getExecucoes();
+  // last 14 days
+  const last = execs.slice(-14);
+  const labels = last.map(e => e.data.replace(/2026-07-/, '').slice(5));
+  const data = last.map(e => e.execucao || 0);
+  try {
+    new Chart(ctx.getContext('2d'), {
+      type: 'line',
+      data: { labels, datasets: [{ label: 'Execução %', data, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', tension: 0.2 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { suggestedMin: 0, suggestedMax: 100 } } }
+    });
+  } catch (e) { /* ignore chart errors */ }
+}
+
+function renderDashHeatmap() {
+  const el = document.getElementById('dash-heatmap');
+  if (!el) return;
+  const execs = Store.getExecucoes();
+  // render last 90 days as small squares
+  const last = execs.slice(-90);
+  el.innerHTML = last.map(e => {
+    const v = e.execucao || 0;
+    const cls = v >= 100 ? 'heatmap-100' : v >= 75 ? 'heatmap-75' : v >= 50 ? 'heatmap-50' : v >=25 ? 'heatmap-25' : 'heatmap-0';
+    const title = `${e.data}: ${v}%`;
+    return `<div class="heatmap-day ${cls}" title="${title}" aria-label="${title}"></div>`;
+  }).join('');
 }
 
 function renderDashObjetivos(objetivos, tarefas) {
