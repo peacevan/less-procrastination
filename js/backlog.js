@@ -10,27 +10,33 @@ function renderBacklogView() {
 
   container.innerHTML = `
     <div class="mb-3">
-      <div class="row g-2 align-items-end">
-        <div class="col-8">
+      <div class="row g-2">
+        <div class="col-12">
           <label class="form-label">Título da tarefa</label>
           <input id="novo-titulo" class="form-control" placeholder="Ex: Revisar proposta">
         </div>
-        <div class="col-4">
+      </div>
+      <div class="row g-2 mt-2 align-items-center">
+        <div class="col-12 text-center">
           <label class="form-label">Objetivo</label>
-          <select id="novo-objetivo" class="form-select"></select>
+          <div>
+            <select id="novo-objetivo" class="form-select d-inline-block" style="width:100px"></select>
+          </div>
         </div>
       </div>
       <div class="row g-2 mt-2">
-        <div class="col-4">
+        <div class="col-9">
           <label class="form-label">Prioridade</label>
           <select id="novo-prioridade" class="form-select"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select>
         </div>
-        <div class="col-4">
+        <div class="col-3">
           <label class="form-label">Peso</label>
           <input id="novo-peso" type="number" min="1" max="10" value="1" class="form-control">
         </div>
-        <div class="col-4 d-grid">
-          <button id="btn-add-tarefa" class="btn btn-primary">Adicionar ao Backlog</button>
+      </div>
+      <div class="row g-2 mt-2">
+        <div class="col-12 text-center">
+          <button id="btn-add-tarefa" class="btn btn-primary" style="width:100%">Adicionar ao Backlog</button>
         </div>
       </div>
     </div>
