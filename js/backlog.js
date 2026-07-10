@@ -77,9 +77,9 @@ function renderBacklogList() {
         <div class="task-meta">${escHTML(findObjetivo(objetivos, t.objetivoId).titulo)}</div>
       </div>
       <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-outline-success btn-schedule">Agendar Hoje</button>
-        <button class="btn btn-sm btn-outline-secondary btn-edit">Editar</button>
-        <button class="btn btn-sm btn-outline-danger btn-del">Excluir</button>
+        <button class="btn btn-sm btn-outline-success btn-schedule" title="Agendar Hoje"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="visually-hidden">Agendar Hoje</span></button>
+        <button class="btn btn-sm btn-outline-secondary btn-edit" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+        <button class="btn btn-sm btn-outline-danger btn-del" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
       </div>
     </div>
   `).join('');
